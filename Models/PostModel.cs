@@ -5,15 +5,29 @@ namespace postCheck.Models;
 
 public class PostModel
 {
+    // PRIMARY KEY: Unique identifier for this post in the 'Posts' table.
     [Key]
-    public string post_id { get; set; } = string.Empty;
+    public Guid Id { get; set; } = Guid.NewGuid();
 
-    public string post_title { get; set; } = string.Empty;
+    public string Title { get; set; } = string.Empty;
 
-    public string post_content { get; set; } = string.Empty;
+    public string Content { get; set; } = string.Empty;
 
-    public string user_name { get; set; } = string.Empty;
+    // Added timestamp (UTC) so posts can be sorted chronologically in feeds.
+    public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
 
-    [ForeignKey(nameof(user_name))]
-    public UserModel user { get; set; } = null!;
+    // FOREIGN KEY (ACTUAL DATABASE COLUMN):
+    // Stores the Id of the UserModel who created this post (matches UserModel.Id).
+    public Guid UserId { get; set; }
+
+    // REFERENCE NAVIGATION PROPERTY (NOT a database column):
+    // Lets you access the author object in C# (e.g., post.User.UserName).
+    // [ForeignKey(nameof(UserId))] tells EF Core: "Use the 'UserId' column above
+    // to load this 'User' object instead of creating an extra shadow column."
+    [ForeignKey(nameof(UserId))]
+    public UserModel User { get; set; } = null!;
+
+    // COLLECTION NAVIGATION PROPERTY (NOT a database column):
+    // Represents all LikeModel rows pointing to this post (e.g., post.Likes.Count).
+    public ICollection<LikeModel> Likes { get; set; } = new List<LikeModel>();
 }
