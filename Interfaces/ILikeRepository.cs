@@ -7,9 +7,9 @@ namespace postCheck.Interfaces;
 /// </summary>
 public interface ILikeRepository
 {
-    Task<LikeModel?> GetAsync(Guid userId, Guid postId, CancellationToken cancellationToken = default);
-    Task<bool> ExistsAsync(Guid userId, Guid postId, CancellationToken cancellationToken = default);
-    Task<int> GetCountByPostIdAsync(Guid postId, CancellationToken cancellationToken = default);
-    Task AddAsync(LikeModel like, CancellationToken cancellationToken = default);
-    void Remove(LikeModel like);
+        Task<LikeModel?> GetAsync(Guid userId, Guid postId, CancellationToken cancellationToken = default);
+        Task<bool> ExistsAsync(Guid userId, Guid postId, CancellationToken cancellationToken = default);
+        Task<int> GetCountByPostIdAsync(Guid postId, CancellationToken cancellationToken = default);
+        Task AddAsync(LikeModel like, CancellationToken cancellationToken = default);
+        void Remove(LikeModel like);
 }

@@ -1,7 +1,10 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using postCheck.Data;
 using postCheck.Interfaces;
+using postCheck.Models;
 using postCheck.Repository;
+using postCheck.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,11 +18,17 @@ if (string.IsNullOrWhiteSpace(connectionString) ||
 }
 
 builder.Services.AddControllers();
+builder.Services.AddProblemDetails();
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(connectionString));
 
-// Register UnitOfWork so services can commit changes atomically per HTTP request.
+// Register UnitOfWork and Repositories (Scoped to match AppDbContext lifetime).
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+
+// Password hashing is stateless and thread-safe, so Singleton is ideal.
+builder.Services.AddSingleton<IPasswordHasher<UserModel>, PasswordHasher<UserModel>>();
+builder.Services.AddSingleton<IPasswordHasher, PasswordHasherService>();
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
